@@ -3,9 +3,13 @@ Applies gfx1201/R9700 fixes to an installed vLLM. Uses plain text
 replacement rather than a patch file, so it still works across small
 version differences in vLLM's source.
 """
-import os, site, py_compile
+
+import os
+import py_compile
+import site
 
 sp = next(p for p in site.getsitepackages() if p.endswith("site-packages"))
+
 
 def patch(rel_path, old, new, description):
     full = os.path.join(sp, rel_path)
@@ -14,6 +18,7 @@ def patch(rel_path, old, new, description):
         raise AssertionError(f"Expected pattern not found in {rel_path}")
     open(full, "w").write(content.replace(old, new, 1))
     print(f"  patched: {rel_path} — {description}")
+
 
 print("Applying gfx1201/R9700 patch...")
 
@@ -51,7 +56,12 @@ patch(
 )
 patch(
     "vllm/v1/attention/backends/rocm_aiter_fa.py",
-    "        from vllm.platforms.rocm import on_mi3xx\n\n        return on_mi3xx()\n",
+    "        from vllm.platforms.rocm import on_mi3xx\n"
+    "\n"
+    "        # DeviceCapability is currently created using torch.cuda.get_device_capability()\n"
+    "        # which is known to be buggy on rocm systems. on_mi3xx uses amd-smi which is\n"
+    "        # more reliable.\n"
+    "        return on_mi3xx()\n",
     "        from vllm.platforms.rocm import on_gfx12x, on_mi3xx\n\n        return on_mi3xx() or on_gfx12x()\n",
     "extend compute-capability check to gfx1201",
 )
