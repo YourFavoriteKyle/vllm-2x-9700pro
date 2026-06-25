@@ -58,8 +58,9 @@ RUN uv pip install --no-deps \
     --index-url https://repo.amd.com/rocm/whl/${GFX_TARGET}/ \
     rocm-sdk-core==${ROCM_SDK_CORE_VERSION} \
     rocm-sdk-libraries-gfx120X-all==${ROCM_SDK_LIBRARIES_VERSION} \
-    rocm-sdk-devel==${ROCM_SDK_CORE_VERSION} \
-    && python - <<'PY'
+    rocm-sdk-devel==${ROCM_SDK_CORE_VERSION}
+
+RUN python - <<'PY'
 import os, site, tarfile
 site_packages = next(p for p in site.getsitepackages() if p.endswith("site-packages"))
 tar_path = os.path.join(site_packages, "rocm_sdk_devel", "_devel.tar")
@@ -67,6 +68,8 @@ with tarfile.open(tar_path) as archive:
     archive.extractall(os.path.abspath(site_packages))
 os.remove(tar_path)
 PY
+
+RUN sync
 
 ENV SP=/opt/vllm/lib/python3.12/site-packages
 ENV ROCM_PATH=${SP}/_rocm_sdk_devel
