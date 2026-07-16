@@ -28,7 +28,7 @@ ENV PATH=/opt/vllm/bin:$PATH
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     python3.12 python3.12-dev python3.12-venv \
-    libatomic1 libdrm2 libdrm-amdgpu1 libelf1 libgfortran5 libgomp1 \
+    libatomic1 libquadmath0 libdrm2 libdrm-amdgpu1 libelf1 cmake libgfortran5 libgomp1 \
     libjpeg-turbo8 libnuma1 libopenmpi3t64 \
     git curl ca-certificates gcc g++ \
     && rm -rf /var/lib/apt/lists/*
@@ -56,9 +56,10 @@ RUN uv pip install \
 # chip family.
 RUN uv pip install --no-deps \
     --index-url https://repo.amd.com/rocm/whl/${GFX_TARGET}/ \
-    rocm-sdk-core==${ROCM_SDK_CORE_VERSION} \
-    rocm-sdk-libraries-gfx120X-all==${ROCM_SDK_LIBRARIES_VERSION} \
-    rocm-sdk-devel==${ROCM_SDK_CORE_VERSION}
+    "rocm[libraries,devel]"
+    # rocm-sdk-core==${ROCM_SDK_CORE_VERSION} \
+    # rocm-sdk-libraries-gfx120X-all==${ROCM_SDK_LIBRARIES_VERSION} \
+    # rocm-sdk-devel==${ROCM_SDK_CORE_VERSION} \
 
 RUN python - <<'PY'
 import os, site, tarfile
