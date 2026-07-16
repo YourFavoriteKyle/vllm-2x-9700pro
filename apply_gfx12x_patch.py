@@ -115,22 +115,18 @@ patch(
 # Fall back to the plain, always-available implementation instead.
 patch(
     "vllm/v1/sample/ops/topk_topp_sampler.py",
-    "            try:\n"
-    "                import aiter.ops.sampling  # noqa: F401\n\n"
-    "                self.aiter_ops = torch.ops.aiter\n"
-    '                logger.info_once(\n                    "Using aiter sampler on ROCm (lazy import, sampling-only)."\n                )\n'
+    "        try:\n"
+    "            import aiter.ops.sampling  # noqa: F401\n"
+    "        except ImportError:\n",
+    "        try:\n"
+    "            import aiter.ops.sampling  # noqa: F401\n"
+    "            from vllm.platforms.rocm import on_gfx12x\n\n"
+    "            if on_gfx12x():\n"
+    "                self.forward = self.forward_native\n"
+    "            else:\n"
+    '                logger.info_once(\n                        "Using aiter sampler on ROCm (lazy import, sampling-only)."\n                    )\n'
     "                self.forward = self.forward_hip\n"
-    "            except ImportError:\n",
-    "            try:\n"
-    "                import aiter.ops.sampling  # noqa: F401\n"
-    "                from vllm.platforms.rocm import on_gfx12x\n\n"
-    "                self.aiter_ops = torch.ops.aiter\n"
-    "                if on_gfx12x():\n"
-    "                    self.forward = self.forward_native\n"
-    "                else:\n"
-    '                    logger.info_once(\n                        "Using aiter sampler on ROCm (lazy import, sampling-only)."\n                    )\n'
-    "                    self.forward = self.forward_hip\n"
-    "            except ImportError:\n",
+    "        except ImportError:\n",
     "use the safe sampler implementation on gfx1201",
 )
 
