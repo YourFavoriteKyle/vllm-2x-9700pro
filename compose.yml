@@ -1,0 +1,7 @@
+# docker build -t vllm-rocm-r9700:latest .
+services:
+  vllm-rocm-r9700-patched:
+    build:
+      context: .
+    container_name: vllm-rocm-r9700-patched
+    image: localhost/vllm-rocm-r9700-patched
