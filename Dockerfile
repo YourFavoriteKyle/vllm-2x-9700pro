@@ -12,7 +12,7 @@ ARG ROCM_SDK_LIBRARIES_VERSION=7.13.0
 # ---------------------------------------------------------------------------
 # Stage 1: install ROCm and vLLM
 # ---------------------------------------------------------------------------
-FROM ubuntu:24.04 AS baseA
+FROM ubuntu:24.04 AS base
 
 ARG GFX_TARGET
 ARG GFX_ARCH
@@ -60,8 +60,6 @@ RUN uv pip install --no-deps \
     rocm-sdk-libraries-gfx120X-all==${ROCM_SDK_LIBRARIES_VERSION} \
     rocm-sdk-devel==${ROCM_SDK_CORE_VERSION}
 
-FROM baseA as baseB
-
 RUN python - <<'PY'
 import os, site, tarfile
 site_packages = next(p for p in site.getsitepackages() if p.endswith("site-packages"))
@@ -104,7 +102,7 @@ ENTRYPOINT ["vllm", "serve"]
 # ---------------------------------------------------------------------------
 # Stage 2: apply the gfx1201/R9700 fixes from section 3
 # ---------------------------------------------------------------------------
-FROM baseB AS patched
+FROM base AS patched
 
 COPY apply_gfx12x_patch.py /tmp/apply_gfx12x_patch.py
 RUN python /tmp/apply_gfx12x_patch.py
